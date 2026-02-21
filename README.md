@@ -15,10 +15,10 @@ Este projeto utiliza **Retrieval-Augmented Generation (RAG)** para criar um tuto
 
 Para quem está avaliando este código, aqui estão os pontos de destaque técnico:
 
-- **LangChain Expression Language (LCEL):** Implementação robusta e modular do pipeline RAG, garantindo que o fluxo de dados seja transparente e fácil de depurar.
-- **Integração com Gemini API:** Uso dos modelos de última geração do Google para geração de texto e embeddings de alta performance.
-- **Vetores com FAISS:** Troca estratégica do ChromaDB pelo **FAISS (Facebook AI Similarity Search)** para garantir máxima compatibilidade e leveza no ambiente local, evitando conflitos de dependências comuns em Windows.
-- **Web Scraping Inteligente:** Ingestão dinâmica de URLs usando `WebBaseLoader`, permitindo que o tutor aprenda frameworks novos que nem sequer existiam no treinamento original da LLM.
+- **Memória de Longo Prazo (Histórico):** Interface para carregar conhecimentos (embeddings) salvos anteriormente, evitando duplicidade e gastos de API desnecessários.
+- **Suporte Multi-PDF:** Além de URLs, agora é possível treinar o tutor com vários arquivos PDF simultaneamente para bases de conhecimento complexas.
+- **Interface Premium:** UI redesenhada com Glassmorphism, feedback visual de processamento e organização por abas.
+- **Web Scraping Inteligente:** Ingestão dinâmica de URLs usando `WebBaseLoader`.
 
 ---
 

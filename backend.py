@@ -1,5 +1,5 @@
 import os
-from langchain_community.document_loaders import WebBaseLoader
+from langchain_community.document_loaders import WebBaseLoader, PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
@@ -18,6 +18,12 @@ def init_llm(model_name="gemini-1.5-flash", temperature=0.2):
     if not os.getenv("GOOGLE_API_KEY"):
          raise ValueError("GOOGLE_API_KEY environment variable not found. Please set it in a .env file.")
     return ChatGoogleGenerativeAI(model=model_name, temperature=temperature)
+
+def list_existing_brains():
+    """Returns a list of folder names in the PERSIST_DIRECTORY."""
+    if not os.path.exists(PERSIST_DIRECTORY):
+        return []
+    return [d for d in os.listdir(PERSIST_DIRECTORY) if os.path.isdir(os.path.join(PERSIST_DIRECTORY, d))]
 
 def ingest_url(url: str, collection_name: str):
     """
@@ -47,6 +53,36 @@ def ingest_url(url: str, collection_name: str):
         embedding=embeddings
     )
     # Save locally
+    save_path = os.path.join(PERSIST_DIRECTORY, collection_name)
+    vectorstore.save_local(save_path)
+    
+    return vectorstore
+
+def ingest_pdfs(pdf_paths: list, collection_name: str):
+    """
+    Loads text from multiple PDFs, splits into chunks, and stores in FAISS.
+    """
+    all_docs = []
+    for path in pdf_paths:
+        print(f"Loading PDF: {path}...")
+        loader = PyPDFLoader(path)
+        all_docs.extend(loader.load())
+    
+    print("Splitting text into chunks...")
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=200,
+        add_start_index=True 
+    )
+    splits = text_splitter.split_documents(all_docs)
+
+    print("Creating embeddings and storing in Vector Database...")
+    embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
+    
+    vectorstore = FAISS.from_documents(
+        documents=splits,
+        embedding=embeddings
+    )
     save_path = os.path.join(PERSIST_DIRECTORY, collection_name)
     vectorstore.save_local(save_path)
     
