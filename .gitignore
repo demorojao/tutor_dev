@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Project specific
+faiss_db/
+chroma_db/
+.streamlit/
+requirements.txt.tmp
