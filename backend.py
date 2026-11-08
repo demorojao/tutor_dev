@@ -13,11 +13,20 @@ load_dotenv()
 # We will let the user define the collection name usually based on the URL
 PERSIST_DIRECTORY = "./faiss_db"
 
-def init_llm(model_name="gemini-1.5-flash", temperature=0.2):
+# Google retires old models from time to time (gemini-1.5-flash and embedding-001 are gone),
+# so both models come from .env. If one is retired again, just change the variable.
+DEFAULT_MODEL = "gemini-3.6-flash"
+DEFAULT_EMBEDDING_MODEL = "models/gemini-embedding-001"
+
+def get_embeddings():
+    """Embeddings model used both to build and to load a knowledge base (they must match)."""
+    return GoogleGenerativeAIEmbeddings(model=os.getenv("GEMINI_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL))
+
+def init_llm(model_name=None, temperature=0.2):
     """Initializes the LLM."""
     if not os.getenv("GOOGLE_API_KEY"):
          raise ValueError("GOOGLE_API_KEY environment variable not found. Please set it in a .env file.")
-    return ChatGoogleGenerativeAI(model=model_name, temperature=temperature)
+    return ChatGoogleGenerativeAI(model=model_name or os.getenv("GEMINI_MODEL", DEFAULT_MODEL), temperature=temperature)
 
 def list_existing_brains():
     """Returns a list of folder names in the PERSIST_DIRECTORY."""
@@ -45,7 +54,7 @@ def ingest_url(url: str, collection_name: str):
     splits = text_splitter.split_documents(docs)
 
     print("Creating embeddings and storing in Vector Database...")
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
+    embeddings = get_embeddings()
     
     # Store in FAISS
     vectorstore = FAISS.from_documents(
@@ -77,7 +86,7 @@ def ingest_pdfs(pdf_paths: list, collection_name: str):
     splits = text_splitter.split_documents(all_docs)
 
     print("Creating embeddings and storing in Vector Database...")
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
+    embeddings = get_embeddings()
     
     vectorstore = FAISS.from_documents(
         documents=splits,
@@ -90,7 +99,7 @@ def ingest_pdfs(pdf_paths: list, collection_name: str):
 
 def get_vectorstore(collection_name: str):
     """Retrieves an existing vectorstore for a given collection."""
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
+    embeddings = get_embeddings()
     save_path = os.path.join(PERSIST_DIRECTORY, collection_name)
     # allow_dangerous_deserialization is required for loading local FAISS pickels
     vectorstore = FAISS.load_local(save_path, embeddings, allow_dangerous_deserialization=True)

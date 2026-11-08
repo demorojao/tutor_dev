@@ -1,79 +1,68 @@
-# 🤖 Tutor AI: Personalizado & Inteligente (RAG)
+# 🤖 Tutor AI: um professor de programação que estuda a documentação (RAG)
 
-> **Transforme qualquer documentação em um professor particular de programação.**
-
-Este projeto utiliza **Retrieval-Augmented Generation (RAG)** para criar um tutor de programação que não apenas conhece as linguagens, mas estuda bibliotecas específicas em tempo real. Diferente de um chat comum, ele baseia suas respostas exclusivamente na documentação fornecida, eliminando alucinações.
+> Você entrega uma documentação (site ou PDFs) e ele responde às suas dúvidas com base nela.
 
 ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google-gemini&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)
 
----
+O projeto usa **RAG (Retrieval-Augmented Generation)**: o texto da documentação é dividido em pedaços,
+transformado em vetores (embeddings) e guardado num índice FAISS local. A cada pergunta, os 4 trechos
+mais parecidos vão para o Gemini junto com a pergunta, e o prompt manda responder só com base nesse
+contexto (e dizer que não sabe quando a resposta não está lá). Isso reduz as respostas inventadas.
 
-## 🌟 Diferenciais do Projeto (Tech Highlights)
+## O que ele faz
 
-Para quem está avaliando este código, aqui estão os pontos de destaque técnico:
+- **Aprende por URL:** baixa e lê a página da documentação (`WebBaseLoader`).
+- **Aprende por PDF:** aceita vários PDFs de uma vez.
+- **Memória entre sessões:** cada assunto aprendido fica salvo em `faiss_db/` e pode ser carregado de novo
+  depois, sem processar a documentação outra vez.
+- **Chat:** histórico da conversa na tela, respostas curtas e com exemplos de código quando ajudam.
 
-- **Memória de Longo Prazo (Histórico):** Interface para carregar conhecimentos (embeddings) salvos anteriormente, evitando duplicidade e gastos de API desnecessários.
-- **Suporte Multi-PDF:** Além de URLs, agora é possível treinar o tutor com vários arquivos PDF simultaneamente para bases de conhecimento complexas.
-- **Interface Premium:** UI redesenhada com Glassmorphism, feedback visual de processamento e organização por abas.
-- **Web Scraping Inteligente:** Ingestão dinâmica de URLs usando `WebBaseLoader`.
+## Como rodar
 
----
-
-## 🚀 Como Rodar o Projeto
-
-### 1. Pré-requisitos
-- Python 3.10+
-- Uma chave de API do Google Gemini (consiga em [aistudio.google.com](https://aistudio.google.com/))
-
-### 2. Instalação
+Pré-requisitos: Python 3.10+ e uma chave de API do Gemini ([aistudio.google.com](https://aistudio.google.com/)).
 
 ```bash
-# Clone o repositório
-git clone https://github.com/seu-usuario/tutor-ai.git
-cd tutor-ai
-
-# Crie e ative o ambiente virtual
+git clone https://github.com/demorojao/tutor_dev.git
+cd tutor_dev
 python -m venv venv
-.\venv\Scripts\activate  # No Windows
-
-# Instale as dependências
+.\venv\Scripts\activate      # Windows (Linux/Mac: source venv/bin/activate)
 pip install -r requirements.txt
 ```
 
-### 3. Configuração
-Renomeie o arquivo `.env.example` para `.env` e adicione sua chave:
+Copie o `.env.example` para `.env` e coloque a sua chave:
+
 ```env
 GOOGLE_API_KEY=sua_chave_aqui
+# Opcional: modelos do Gemini (padrões abaixo)
+# GEMINI_MODEL=gemini-3.6-flash
+# GEMINI_EMBEDDING_MODEL=models/gemini-embedding-001
 ```
 
-### 4. Execução
 ```bash
 streamlit run app.py
 ```
 
----
+> Se você trocar o modelo de embeddings, apague a pasta `faiss_db/`: um índice criado com um modelo não
+> serve para outro.
 
-## 🛠️ Arquitetura do Sistema
+## Arquitetura
 
-O projeto é dividido em camadas claras:
+1. **Interface (`app.py`):** Streamlit com abas para ensinar por URL ou por PDF, seletor dos assuntos já
+   aprendidos e o chat.
+2. **Backend RAG (`backend.py`):**
+   - **Loader:** extrai o texto da URL ou dos PDFs;
+   - **Splitter:** divide em pedaços de 1.000 caracteres com 200 de sobreposição;
+   - **Vector store:** gera os embeddings e salva o índice FAISS em disco;
+   - **Chain (LCEL):** busca os 4 trechos mais relevantes e monta o prompt para o Gemini.
 
-1.  **Frontend (`app.py`):** Interface reativa feita com Streamlit, gerenciando histórico de chat e inputs de configuração.
-2.  **Backend RAG (`backend.py`):**
-    *   **Loader:** Extrai texto de URLs.
-    *   **Splitter:** Divide o conteúdo em chunks semânticos para melhor contexto.
-    *   **Vector Store:** Salva os chunks indexados no FAISS localmente.
-    *   **Chain:** Orquestra a busca de contexto + a resposta da IA.
+## Próximos passos
 
----
-
-## 📈 Próximos Passos
-- [ ] Suporte para upload de múltiplos PDF simultâneos.
-- [ ] Interface de "Memória de Longo Prazo" para salvar tutores de diferentes tecnologias.
-- [ ] Modo Noturno e customização de interface premium.
+- [ ] Mostrar de qual trecho ou página veio cada resposta.
+- [ ] Testes automatizados para o backend.
 
 ---
 
-Criado com ❤️ para o portfólio de um desenvolvedor que não para de aprender.
+Feito por [João Vitor Joukoski](https://github.com/demorojao).
